@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Services\Business;
+
+use App\Models\Client;
+use App\Repositories\Business\ClientRepository;
+use Illuminate\Database\Eloquent\Collection;
+
+class ClientService
+{
+    public function __construct(
+        protected ClientRepository $clientRepository
+    ) {}
+
+    /**
+     * Get all clients.
+     */
+    public function getAll(): Collection
+    {
+        return $this->clientRepository->getAll();
+    }
+
+    /**
+     * Get a client by its ID.
+     */
+    public function findById(string $id): Client
+    {
+        return $this->clientRepository->findById($id);
+    }
+
+    /**
+     * Create a client.
+     */
+    public function create(array $data): Client
+    {
+        return $this->clientRepository->create($data);
+    }
+
+    /**
+     * Update a client.
+     */
+    public function update(Client $client, array $data): bool
+    {
+        return $this->clientRepository->update($client, $data);
+    }
+
+    /**
+     * Delete a client.
+     */
+    public function delete(Client $client): bool
+    {
+        return $this->clientRepository->delete($client);
+    }
+}

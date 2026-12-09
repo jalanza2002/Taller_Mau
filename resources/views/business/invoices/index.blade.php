@@ -17,9 +17,23 @@
             </a>
         </div>
 
+        {{-- Success message --}}
         @if (session('success'))
-            <div class="alert alert-success">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
                 {{ session('success') }}
+
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        @endif
+
+        {{-- Warning message --}}
+        @if (session('warning'))
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                {{ session('warning') }}
+
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         @endif
 
@@ -80,7 +94,7 @@
                                                 <a href="{{ Storage::url($invoice->file_path) }}" target="_blank"
                                                     class="btn btn-primary btn-sm">
 
-                                                    @if ($invoice->document_format === \App\Enums\DocumentFormat::PDF)
+                                                    @if ($invoice->document_format === \App\ENUMS\DocumentFormat::PDF)
                                                         Descargar PDF
                                                     @else
                                                         Descargar DOCX
@@ -88,7 +102,9 @@
 
                                                 </a>
                                             @else
-                                                <span class="text-muted">Documento no disponible</span>
+                                                <span class="text-muted">
+                                                    Documento no disponible
+                                                </span>
                                             @endif
 
                                             <a href="{{ route('invoices.show', $invoice->invoice_id) }}"

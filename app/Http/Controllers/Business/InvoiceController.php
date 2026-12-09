@@ -60,11 +60,17 @@ class InvoiceController extends Controller
             'details.*.unit_price' => ['required', 'numeric', 'min:0'],
         ]);
 
-        $this->invoiceService->create($data);
+        $invoice = $this->invoiceService->create($data);
+
+        if ($invoice->getAttribute('email_sent')) {
+            return redirect()
+                ->route('invoices.index')
+                ->with('success', 'La factura se registró y envió correctamente.');
+        }
 
         return redirect()
             ->route('invoices.index')
-            ->with('success', 'La factura se registró correctamente.');
+            ->with('success', 'La factura se registró correctamente, pero no se envió por correo.');
     }
 
 

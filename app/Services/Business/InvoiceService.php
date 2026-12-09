@@ -4,6 +4,7 @@ namespace App\Services\Business;
 
 use App\Models\Invoice;
 use App\Repositories\Business\InvoiceRepository;
+use App\Services\Business\MailService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,8 @@ class InvoiceService
 {
     public function __construct(
         protected InvoiceRepository $invoiceRepository,
-        protected InvoiceDetailService $invoiceDetailService
+        protected InvoiceDetailService $invoiceDetailService,
+        protected MailService $mailService
     ) {}
 
 
@@ -184,9 +186,13 @@ class InvoiceService
 
     /**
      * Create an invoice with its details.
+     * Create the docuemnt pdf or docx.
+     * Create and send the email.
      */
+
     public function create(array $data): Invoice
     {
+        // 1. Create invoice and save its details
         $invoice = DB::transaction(function () use ($data) {
 
             $details = $data['details'] ?? [];
@@ -208,8 +214,15 @@ class InvoiceService
             return $invoice;
         });
 
-        $invoice->load(['client', 'vehicle', 'user', 'details']);
+        // 2. Load invoice relationships
+        $invoice->load([
+            'client',
+            'vehicle',
+            'user',
+            'details'
+        ]);
 
+        // 3. Generate invoice document
         if ($invoice->document_format === DocumentFormat::PDF) {
 
             $pdf = Pdf::loadView('business.invoices.pdf', [
@@ -233,8 +246,23 @@ class InvoiceService
             $invoice->save();
         }
 
+        // 4. Send invoice automatically by email
+        try {
+
+            $this->mailService->sendInvoice($invoice->invoice_id);
+
+            $invoice->setAttribute('email_sent', true);
+        } catch (\Throwable $exception) {
+
+            report($exception);
+
+            $invoice->setAttribute('email_sent', false);
+        }
+
+        // 5. Return invoice
         return $invoice;
     }
+
 
     /**
      * Update an invoice.

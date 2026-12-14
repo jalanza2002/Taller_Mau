@@ -13,6 +13,12 @@
 
 <body>
 
+    @php
+        $subtotal = $invoice->details->sum('subtotal');
+        $taxAmount = round($subtotal * 0.13, 2);
+        $total = $invoice->amount;
+    @endphp
+
     {{-- Header --}}
     <table class="header">
         <tr>
@@ -134,9 +140,19 @@
         </table>
     </div>
 
-    {{-- Total --}}
+    {{-- Invoice totals --}}
     <div class="total">
-        Total: ₡{{ number_format($invoice->amount, 2) }}
+        <p>
+            Subtotal: ₡{{ number_format($subtotal, 2) }}
+        </p>
+
+        <p>
+            IVA (13%): ₡{{ number_format($taxAmount, 2) }}
+        </p>
+
+        <h3>
+            Total: ₡{{ number_format($total, 2) }}
+        </h3>
     </div>
 
     {{-- Footer --}}

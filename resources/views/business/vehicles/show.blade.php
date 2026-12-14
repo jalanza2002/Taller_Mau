@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('content')
     <div class="container mt-4">
@@ -6,7 +6,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>Detalles del vehículo</h2>
 
-            <a href="{{ route('vehicle.index') }}" class="btn btn-secondary">
+            <a href="{{ route('vehicles.index') }}" class="btn btn-secondary">
                 Volver
             </a>
         </div>

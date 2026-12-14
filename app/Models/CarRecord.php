@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Enums\RepairStatus;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
-class CarRecords extends Model
+class CarRecord extends Model
 {
     use HasUuids;
 

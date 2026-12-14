@@ -27,6 +27,10 @@ class InvoiceService
     /**
      * This method is to create a word document
      */
+
+    /**
+     * This method is to create a Word document.
+     */
     private function generateDocx(Invoice $invoice): string
     {
         $phpWord = new PhpWord();
@@ -35,6 +39,11 @@ class InvoiceService
         $phpWord->setDefaultFontSize(11);
 
         $section = $phpWord->addSection();
+
+        // Calculate invoice amounts
+        $subtotal = $invoice->details->sum('subtotal');
+        $taxAmount = round($subtotal * 0.13, 2);
+        $total = $invoice->amount;
 
         // Document title
         $section->addText(
@@ -52,10 +61,7 @@ class InvoiceService
         $section->addTextBreak(1);
 
         // Invoice information
-        $section->addText(
-            'Número de factura: ' . $invoice->invoice_id
-        );
-
+        $section->addText('Número de factura: ' . $invoice->invoice_id);
         $section->addText(
             'Fecha: ' . $invoice->invoice_date->format('d/m/Y')
         );
@@ -68,7 +74,7 @@ class InvoiceService
         $section->addText('Nombre: ' . $invoice->client->name);
         $section->addText('Identificación: ' . $invoice->client->ID_number);
         $section->addText('Correo: ' . $invoice->client->email);
-        $section->addText('Teléfono: ' . $invoice->client->phone);
+        $section->addText('Teléfono: ' . ($invoice->client->phone ?? 'No registrado'));
 
         $section->addTextBreak(1);
 
@@ -122,9 +128,21 @@ class InvoiceService
 
         $section->addTextBreak(1);
 
-        // Total
+        // Invoice totals
         $section->addText(
-            'TOTAL: ₡' . number_format((float) $invoice->amount, 2),
+            'Subtotal: ₡' . number_format((float) $subtotal, 2),
+            [],
+            ['alignment' => Jc::END]
+        );
+
+        $section->addText(
+            'IVA (13%): ₡' . number_format((float) $taxAmount, 2),
+            [],
+            ['alignment' => Jc::END]
+        );
+
+        $section->addText(
+            'TOTAL: ₡' . number_format((float) $total, 2),
             ['bold' => true, 'size' => 14],
             ['alignment' => Jc::END]
         );
@@ -152,6 +170,7 @@ class InvoiceService
 
         return $filePath;
     }
+
 
     /**
      * Create an invoice query using LEFT JOIN.
@@ -198,10 +217,14 @@ class InvoiceService
             $details = $data['details'] ?? [];
             unset($data['details']);
 
-            $data['amount'] = collect($details)->sum(
-                fn($detail) =>
-                $detail['quantity'] * $detail['unit_price']
-            );
+            $subtotal = collect($details)->sum(function ($detail) {
+                return $detail['quantity'] * $detail['unit_price'];
+            });
+
+            $taxRate = 0.13; // 13% tax rate
+            $taxAmount = round($subtotal * $taxRate, 2);
+
+            $data['amount'] = round($subtotal + $taxAmount, 2);
 
             $invoice = $this->invoiceRepository->create($data);
 

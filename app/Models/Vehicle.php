@@ -14,6 +14,7 @@ class Vehicle extends Model
     protected $primaryKey = 'vehicle_id';
 
     protected $fillable = [
+        'client_id',
         'brand',
         'model',
         'year',
@@ -28,7 +29,7 @@ class Vehicle extends Model
     }
     public function carRecords()
     {
-        return $this->hasMany(CarRecords::class, 'vehicle_id', 'vehicle_id');
+        return $this->hasMany(CarRecord::class, 'vehicle_id', 'vehicle_id');
     }
     public function invoices()
     {

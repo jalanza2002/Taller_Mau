@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('content')
     <div class="container mt-4">
@@ -11,9 +11,19 @@
             </a>
         </div>
 
+        {{-- Success message --}}
         @if (session('success'))
-            <div class="alert alert-success">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        @endif
+
+        {{-- Error message --}}
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         @endif
 
@@ -42,7 +52,8 @@
                                 <td>{{ $vehicle->license_plate }}</td>
 
                                 <td>
-                                    <a href="{{ route('vehicles.show', $vehicle->vehicle_id) }}" class="btn btn-info btn-sm">
+                                    <a href="{{ route('vehicles.show', $vehicle->vehicle_id) }}"
+                                        class="btn btn-info btn-sm">
                                         Ver
                                     </a>
 
@@ -53,7 +64,6 @@
 
                                     <form action="{{ route('vehicles.destroy', $vehicle->vehicle_id) }}" method="POST"
                                         class="d-inline">
-
                                         @csrf
                                         @method('DELETE')
 

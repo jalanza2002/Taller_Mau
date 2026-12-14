@@ -21,4 +21,23 @@ class VehicleRepository extends Repository
     {
         parent::__construct(new Vehicle());
     }
+
+    /**
+     * Get all vehicles with their client information.
+     */
+    public function getAllVehicles(): Collection
+    {
+        return $this->model->newQuery()
+            ->leftJoin(
+                'client',
+                'vehicle.client_id',
+                '=',
+                'client.client_id'
+            )
+            ->select([
+                'vehicle.*',
+                'client.name as client_name',
+            ])
+            ->get();
+    }
 }

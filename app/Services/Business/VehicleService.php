@@ -14,11 +14,7 @@ class VehicleService
 
     public function getAll(): Collection
     {
-        return $this->vehicleRepository
-            ->query()
-            ->leftJoin('client', 'vehicle.client_id', '=', 'client.client_id')
-            ->select('vehicle.*', 'client.name as client_name')
-            ->get();
+        return $this->vehicleRepository->getAllVehicles();
     }
 
     /**

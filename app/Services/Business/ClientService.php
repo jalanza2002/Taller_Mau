@@ -33,6 +33,9 @@ class ClientService
      */
     public function create(array $data): Client
     {
+        $data['ID_number'] = $data['id_number'];
+        unset($data['id_number']);
+
         return $this->clientRepository->create($data);
     }
 
@@ -41,6 +44,9 @@ class ClientService
      */
     public function update(Client $client, array $data): bool
     {
+        $data['ID_number'] = $data['id_number'];
+        unset($data['id_number']);
+
         return $this->clientRepository->update($client, $data);
     }
 

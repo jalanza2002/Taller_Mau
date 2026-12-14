@@ -24,3 +24,6 @@ Servicio y mantenimiento automotriz.
 
 *Para cualquier reclamo tiene un mes de garantia, por favor presentar esta factura sea digital o impresa,
 de lo contrario no se podra hacer valido el reclamo.*
+
+*Todos nuestros productos ya cuentan con el IVA incluido, por lo que no se realizara ningun tipo de devolucion de
+dinero, solo se cambiara el producto por otro del mismo valor o superior pagando la diferencia.*

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Business;
 
-
 use Illuminate\Http\Request;
 use App\Models\Vehicle;
 use App\Services\Business\VehicleService;
 use App\Services\Business\ClientService;
 use Illuminate\Routing\Controller;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class VehicleController extends Controller
 {
@@ -16,37 +18,98 @@ class VehicleController extends Controller
         private ClientService $clientService
     ) {}
 
-    //get vehicle
+    // Get all vehicles
     public function index()
     {
-        $vehicles = $this->vehicleService->getAll();
-        return view('business.vehicles.index', compact('vehicles'));
+        try {
+            $vehicles = $this->vehicleService->getAll();
+
+            return view('business.vehicles.index', compact('vehicles'));
+        } catch (Throwable $e) {
+            Log::error('Error retrieving vehicles: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->with('error', 'No fue posible cargar los vehículos.');
+        }
     }
 
-    //POST vehicle
+    // Show vehicle creation form
+    public function create()
+    {
+        try {
+            $clients = $this->clientService->getAll();
+
+            return view('business.vehicles.create', compact('clients'));
+        } catch (Throwable $e) {
+            Log::error('Error loading vehicle creation form: ' . $e->getMessage());
+
+            return redirect()->route('vehicles.index')
+                ->with('error', 'No fue posible cargar el formulario de vehículos.');
+        }
+    }
+
+    // Store vehicle
     public function store(Request $request)
     {
         $data = $request->validate([
-            'client_id' => ['required', 'uuid', 'exists:client,clients,id'],
+            'client_id' => ['required', 'uuid', 'exists:client,client_id'],
             'brand' => ['required', 'string', 'max:100'],
             'model' => ['required', 'string', 'max:100'],
             'year' => ['required', 'integer'],
             'license_plate' => ['required', 'string', 'max:20'],
-            'chasis_number' => ['required', 'string', 'max:100'],
+            'chassis_number' => ['required', 'string', 'max:100'],
             'color' => ['required', 'string', 'max:50'],
         ]);
-        $this->vehicleService->create($data);
-        return redirect()->route('vehicles.index')
-            ->with('Creado', 'El vehículo se ha creado correctamente');
+
+        try {
+            $this->vehicleService->create($data);
+
+            return redirect()->route('vehicles.index')
+                ->with('success', 'El vehículo se ha creado correctamente.');
+        } catch (QueryException $e) {
+            Log::error('Database error creating vehicle: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'No fue posible registrar el vehículo. Verifique los datos e inténtelo nuevamente.');
+        } catch (Throwable $e) {
+            Log::error('Unexpected error creating vehicle: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Ocurrió un error inesperado al registrar el vehículo.');
+        }
     }
 
-    //GET by id
+    // Show vehicle details
     public function show(Vehicle $vehicle)
     {
-        return view('business.vehicles.show', compact('vehicle'));
+        try {
+            return view('business.vehicles.show', compact('vehicle'));
+        } catch (Throwable $e) {
+            Log::error('Error retrieving vehicle details: ' . $e->getMessage());
+
+            return redirect()->route('vehicles.index')
+                ->with('error', 'No fue posible cargar los detalles del vehículo.');
+        }
     }
 
-    //Put vehicle by id
+    // Show vehicle editing form
+    public function edit(Vehicle $vehicle)
+    {
+        try {
+            $clients = $this->clientService->getAll();
+
+            return view('business.vehicles.edit', compact('vehicle', 'clients'));
+        } catch (Throwable $e) {
+            Log::error('Error loading vehicle edit form: ' . $e->getMessage());
+
+            return redirect()->route('vehicles.index')
+                ->with('error', 'No fue posible cargar el formulario de edición.');
+        }
+    }
+
+    // Update vehicle
     public function update(Request $request, Vehicle $vehicle)
     {
         $data = $request->validate([
@@ -54,34 +117,48 @@ class VehicleController extends Controller
             'model' => ['required', 'string', 'max:100'],
             'year' => ['required', 'integer'],
             'license_plate' => ['required', 'string', 'max:20'],
-            'chasis_number' => ['required', 'string', 'max:100'],
+            'chassis_number' => ['required', 'string', 'max:100'],
             'color' => ['required', 'string', 'max:50'],
         ]);
-        $this->vehicleService->update($vehicle, $data);
-        return redirect()->route('vehicles.index')
-            ->with('Actualizado', 'El vehículo se ha actualizado correctamente');
+
+        try {
+            $this->vehicleService->update($vehicle, $data);
+
+            return redirect()->route('vehicles.index')
+                ->with('success', 'El vehículo se ha actualizado correctamente.');
+        } catch (QueryException $e) {
+            Log::error('Database error updating vehicle: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'No fue posible actualizar el vehículo. Verifique los datos.');
+        } catch (Throwable $e) {
+            Log::error('Unexpected error updating vehicle: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Ocurrió un error inesperado al actualizar el vehículo.');
+        }
     }
 
-    //Delete vheicle by id
-
+    // Delete vehicle
     public function destroy(Vehicle $vehicle)
     {
-        $this->vehicleService->delete($vehicle);
-        return redirect()->route('vehicles.index')
-            ->with('Eliminado', 'El vehículo se ha eliminado correctamente');
-    }
+        try {
+            $this->vehicleService->delete($vehicle);
 
-    public function create()
-    {
-        $clients = $this->clientService->getAll();
+            return redirect()->route('vehicles.index')
+                ->with('success', 'El vehículo se ha eliminado correctamente.');
+        } catch (QueryException $e) {
+            Log::error('Database error deleting vehicle: ' . $e->getMessage());
 
-        return view('business.vehicles.create', compact('clients'));
-    }
+            return redirect()->route('vehicles.index')
+                ->with('error', 'No se puede eliminar el vehículo porque tiene registros relacionados.');
+        } catch (Throwable $e) {
+            Log::error('Unexpected error deleting vehicle: ' . $e->getMessage());
 
-    public function edit(Vehicle $vehicle)
-    {
-        $clients = $this->clientService->getAll();
-
-        return view('business.vehicles.edit', compact('vehicle', 'clients'));
+            return redirect()->route('vehicles.index')
+                ->with('error', 'Ocurrió un error inesperado al eliminar el vehículo.');
+        }
     }
 }

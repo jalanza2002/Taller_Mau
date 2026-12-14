@@ -1,36 +1,65 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Business\CarRecordsController;
+use App\Http\Controllers\Business\CarRecordController;
 use App\Http\Controllers\Business\ClientController;
 use App\Http\Controllers\Business\VehicleController;
 use App\Http\Controllers\Business\InvoiceController;
 use App\Http\Controllers\Business\UserController;
 use App\Http\Controllers\Business\MailController;
+use App\Http\Controllers\Business\AuthController;
+use Illuminate\Support\Facades\Auth;
 
-Route::get('/', function () {
-    return view('welcome');
+// Authentication
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.store');
 });
 
-//Vehicle
-Route::resource('vehicles', VehicleController::class);
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-//User*********************************************************************************
-Route::resource('users', UserController::class);
+// Home
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
 
-//Client*********************************************************************************
-Route::resource('clients', ClientController::class);
+    return redirect()->route('login');
+});
 
-//CarRecords*********************************************************************************
-Route::resource('carrecords', CarRecordsController::class);
+// Dashboard
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
 
-//Invoice*************************************************************************************
-Route::resource('invoices', InvoiceController::class)
-    ->except(['edit', 'update', 'destroy']);
+    // Behind here we add the routes for the diferents task of the website.
 
-Route::get('/clients/{clientId}/vehicles', [InvoiceController::class, 'getVehiclesByClient'])
-    ->name('clients.vehicles');
+    //Vehicle
+    Route::resource('vehicles', VehicleController::class);
 
-//Send Email********************************************************************************************
-Route::post('/invoices/{invoiceId}/send', [MailController::class, 'sendInvoice'])
-    ->name('invoices.send');
+    //User*********************************************************************************
+    Route::resource('users', UserController::class);
+
+    //Client*********************************************************************************
+    Route::resource('clients', ClientController::class);
+
+    //CarRecords*********************************************************************************
+    Route::resource('carrecords', CarRecordController::class);
+
+    //Invoice*************************************************************************************
+    Route::resource('invoices', InvoiceController::class)
+        ->except(['edit', 'update', 'destroy']);
+
+    Route::get('/clients/{clientId}/vehicles', [InvoiceController::class, 'getVehiclesByClient'])
+        ->name('clients.vehicles');
+
+    //Send Email********************************************************************************************
+    Route::post('/invoices/{invoiceId}/send', [MailController::class, 'sendInvoice'])
+        ->name('invoices.send');
+});

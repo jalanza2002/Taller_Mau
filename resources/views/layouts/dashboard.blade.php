@@ -9,12 +9,20 @@
 
     @vite(['resources/css/app.css', 'resources/css/layouts/dashboard.css', 'resources/js/app.js'])
 
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
 <body>
+
+    @php
+        $currentUser = Auth::user();
+
+        $isSuperAdmin = $currentUser->role === \App\Enums\UserRole::SUPER_ADMIN;
+    @endphp
 
     <div class="dashboard-wrapper">
 
@@ -28,35 +36,57 @@
 
             <nav class="sidebar-menu">
 
+                {{-- Dashboard --}}
                 <a href="{{ route('dashboard') }}" class="sidebar-link">
                     <i class="bi bi-speedometer2"></i>
                     <span>Dashboard</span>
                 </a>
 
-                <a href="{{ route('clients.index') }}" class="sidebar-link">
-                    <i class="bi bi-people"></i>
-                    <span>Clientes</span>
+                {{-- Own profile: available to everyone --}}
+                <a href="{{ route('profile') }}" class="sidebar-link">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Mi perfil</span>
                 </a>
 
-                <a href="{{ route('vehicles.index') }}" class="sidebar-link">
-                    <i class="bi bi-car-front"></i>
-                    <span>Vehículos</span>
-                </a>
+                {{-- Clients --}}
+                @if ($isSuperAdmin || $currentUser->hasPermission('clients.view'))
+                    <a href="{{ route('clients.index') }}" class="sidebar-link">
+                        <i class="bi bi-people"></i>
+                        <span>Clientes</span>
+                    </a>
+                @endif
 
-                <a href="{{ route('carrecords.index') }}" class="sidebar-link">
-                    <i class="bi bi-tools"></i>
-                    <span>Registros del taller</span>
-                </a>
+                {{-- Vehicles --}}
+                @if ($isSuperAdmin || $currentUser->hasPermission('vehicles.view'))
+                    <a href="{{ route('vehicles.index') }}" class="sidebar-link">
+                        <i class="bi bi-car-front"></i>
+                        <span>Vehículos</span>
+                    </a>
+                @endif
 
-                <a href="{{ route('invoices.index') }}" class="sidebar-link">
-                    <i class="bi bi-receipt"></i>
-                    <span>Facturas</span>
-                </a>
+                {{-- Car records --}}
+                @if ($isSuperAdmin || $currentUser->hasPermission('car_records.view'))
+                    <a href="{{ route('carrecords.index') }}" class="sidebar-link">
+                        <i class="bi bi-tools"></i>
+                        <span>Registros del taller</span>
+                    </a>
+                @endif
 
-                <a href="{{ route('users.index') }}" class="sidebar-link">
-                    <i class="bi bi-person-gear"></i>
-                    <span>Usuarios</span>
-                </a>
+                {{-- Invoices --}}
+                @if ($isSuperAdmin || $currentUser->hasPermission('invoices.view'))
+                    <a href="{{ route('invoices.index') }}" class="sidebar-link">
+                        <i class="bi bi-receipt"></i>
+                        <span>Facturas</span>
+                    </a>
+                @endif
+
+                {{-- Users --}}
+                @if ($isSuperAdmin || $currentUser->hasPermission('users.view'))
+                    <a href="{{ route('users.index') }}" class="sidebar-link">
+                        <i class="bi bi-person-gear"></i>
+                        <span>Usuarios</span>
+                    </a>
+                @endif
 
             </nav>
 
@@ -84,8 +114,7 @@
 
                 <div class="user-info">
                     <i class="bi bi-person-circle"></i>
-
-                    <span>{{ Auth::user()->name }}</span>
+                    <span>{{ $currentUser->name }}</span>
                 </div>
             </header>
 

@@ -18,12 +18,15 @@ class CarRecord extends Model
     {
         return [
             'status' => RepairStatus::class,
+            'entry_time' => 'datetime',
+            'exit_time' => 'datetime',
         ];
     }
 
     protected $fillable = [
         'vehicle_id',
         'entry_time',
+        'mileage_km',
         'exit_time',
         'issue_description',
         'repair_description',

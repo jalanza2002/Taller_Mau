@@ -40,4 +40,27 @@ class VehicleRepository extends Repository
             ])
             ->get();
     }
+
+    /**
+     * Get a vehicle dossier with its client and complete repair history.
+     */
+    public function getDossierById(string $id): Vehicle
+    {
+        return $this->model->newQuery()
+            ->with([
+                'client',
+                'carRecords' => function ($query) {
+                    $query->orderBy('entry_time', 'desc');
+                },
+
+                'invoices' => function ($query) {
+                    $query->orderBy('invoice_date', 'desc');
+                },
+
+                'invoices.user',
+                'invoices.details',
+            ])
+            ->where('vehicle_id', $id)
+            ->firstOrFail();
+    }
 }

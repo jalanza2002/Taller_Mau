@@ -4,6 +4,7 @@ namespace App\Services\Business;
 
 use App\Repositories\Business\UserRepository;
 use Illuminate\Database\Eloquent\Collection;
+use App\Models\Permission;
 use App\Models\User;
 
 class UserService
@@ -39,5 +40,24 @@ class UserService
         $user = $this->userRepository->findById($id);
 
         return $this->userRepository->delete($user);
+    }
+
+    public function getAllPermissions(): Collection
+    {
+        return Permission::orderBy('name')->get();
+    }
+
+    public function getUserPermissions(string $userId): Collection
+    {
+        $user = $this->userRepository->findById($userId);
+
+        return $user->permissions;
+    }
+
+    public function syncUserPermissions(string $userId, array $permissionIds): void
+    {
+        $user = $this->userRepository->findById($userId);
+
+        $user->permissions()->sync($permissionIds);
     }
 }

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use App\ENUMS\DocumentFormat;
+use App\Enums\DocumentFormat;
 
 class Invoice extends Model
 {

@@ -81,16 +81,20 @@ class VehicleController extends Controller
         }
     }
 
-    // Show vehicle details
+    // Show vehicle dossier
     public function show(Vehicle $vehicle)
     {
         try {
+            $vehicle = $this->vehicleService->getDossier(
+                $vehicle->vehicle_id
+            );
+
             return view('business.vehicles.show', compact('vehicle'));
         } catch (Throwable $e) {
-            Log::error('Error retrieving vehicle details: ' . $e->getMessage());
+            Log::error('Error retrieving vehicle dossier: ' . $e->getMessage());
 
             return redirect()->route('vehicles.index')
-                ->with('error', 'No fue posible cargar los detalles del vehículo.');
+                ->with('error', 'No fue posible cargar el expediente del vehículo.');
         }
     }
 

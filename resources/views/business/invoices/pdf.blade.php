@@ -7,7 +7,7 @@
     <title>Factura Taller MAU</title>
 
     <style>
-        {!! file_get_contents(resource_path('css/business/invoices.css')) !!}
+        {!! file_get_contents(resource_path('css/business/Invoices.css')) !!}
     </style>
 </head>
 

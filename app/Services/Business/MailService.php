@@ -2,7 +2,7 @@
 
 namespace App\Services\Business;
 
-use App\Mail\CustomMail;
+use App\Mail\Business\CustomMail;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;

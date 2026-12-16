@@ -6,6 +6,7 @@ use App\Models\CarRecord;
 use App\Repositories\Business\CarRecordRepository;
 use App\Repositories\Business\VehicleRepository;
 use Illuminate\Database\Eloquent\Collection;
+use App\Enums\RepairStatus;
 
 class CarRecordService
 {
@@ -54,6 +55,20 @@ class CarRecordService
         $carRecord = $this->carRecordRepository->findById($id);
 
         return $this->carRecordRepository->update($carRecord, $data);
+    }
+
+    /**
+     * Update the status of a car record.
+     */
+    public function updateStatus(string $id, string $status): bool
+    {
+        $carRecord = $this->carRecordRepository->findById($id);
+
+        $repairStatus = RepairStatus::from($status);
+
+        return $this->carRecordRepository->update($carRecord, [
+            'status' => $repairStatus,
+        ]);
     }
 
     /**

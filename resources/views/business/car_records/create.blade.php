@@ -50,11 +50,25 @@
 
                         <div class="col-md-6">
                             <label for="entry_time" class="form-label">
-                                Fecha y hora de entrada
+                                Fecha y hora de entrada <span class="text-danger">*</span>
                             </label>
 
                             <input type="datetime-local" name="entry_time" id="entry_time" class="form-control"
                                 value="{{ old('entry_time') }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="mileage_km" class="form-label">
+                                Kilometraje (km) <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="number" name="mileage_km" id="mileage_km" class="form-control"
+                                value="{{ old('mileage_km') }}" min="0" step="1" placeholder="Ej. 85000"
+                                required>
+
+                            <small class="form-text text-muted">
+                                Kilometraje actual del vehículo al ingresar al taller.
+                            </small>
                         </div>
 
                         <div class="col-md-6">

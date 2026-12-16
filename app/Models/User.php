@@ -10,9 +10,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use App\ENUMS\UserRole;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use App\Models\Permission;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,11 +35,35 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'status' => UserStatus::class
         ];
     }
 
     public function invoices()
     {
         return $this->hasMany(Invoice::class, 'user_id', 'user_id');
+    }
+
+    public function permissions()
+    {
+        return $this->belongsToMany(
+            Permission::class,
+            'user_permissions',
+            'user_id',
+            'permission_id',
+            'user_id',
+            'permission_id'
+        )->withTimestamps();
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->role === UserRole::SUPER_ADMIN) {
+            return true;
+        }
+
+        return $this->permissions()
+            ->where('permissions.name', $permission)
+            ->exists();
     }
 }

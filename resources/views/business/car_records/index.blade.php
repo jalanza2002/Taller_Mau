@@ -39,6 +39,7 @@
                                 <th>Vehículo</th>
                                 <th>Placa</th>
                                 <th>Entrada</th>
+                                <th>Kilometraje</th>
                                 <th>Salida</th>
                                 <th>Estado</th>
                                 <th class="text-center">Acciones</th>
@@ -65,6 +66,14 @@
 
                                     <td>
                                         {{ \Carbon\Carbon::parse($carRecord->entry_time)->format('d/m/Y H:i') }}
+                                    </td>
+
+                                    <td>
+                                        @if ($carRecord->mileage_km !== null)
+                                            <strong>{{ number_format($carRecord->mileage_km, 0, ',', '.') }}</strong> km
+                                        @else
+                                            <span class="text-muted">No registrado</span>
+                                        @endif
                                     </td>
 
                                     <td>
@@ -123,7 +132,7 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="6" class="text-center py-4">
+                                    <td colspan="7" class="text-center py-4">
                                         <p class="text-muted mb-0">
                                             No hay registros de vehículos disponibles.
                                         </p>

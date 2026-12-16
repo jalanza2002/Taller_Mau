@@ -6,6 +6,8 @@ use Illuminate\Routing\Controller;
 use App\Services\Business\CarRecordService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Enums\RepairStatus;
+use Illuminate\Validation\Rule;
 
 class CarRecordController extends Controller
 {
@@ -35,10 +37,15 @@ class CarRecordController extends Controller
         $data = $request->validate([
             'vehicle_id' => ['required', 'exists:vehicle,vehicle_id'],
             'entry_time' => ['required', 'date'],
+            'mileage_km' => ['required', 'integer', 'min:0'],
             'exit_time' => ['nullable', 'date', 'after_or_equal:entry_time'],
             'issue_description' => ['nullable', 'string'],
             'repair_description' => ['nullable', 'string'],
             'additional_notes' => ['nullable', 'string'],
+        ], [
+            'mileage_km.required' => 'El kilometraje es obligatorio.',
+            'mileage_km.integer' => 'El kilometraje debe ser un número entero.',
+            'mileage_km.min' => 'El kilometraje no puede ser negativo.',
         ]);
 
         $this->carRecordService->create($data);
@@ -70,16 +77,37 @@ class CarRecordController extends Controller
         $data = $request->validate([
             'vehicle_id' => ['required', 'exists:vehicle,vehicle_id'],
             'entry_time' => ['required', 'date'],
+            'mileage_km' => ['required', 'integer', 'min:0'],
             'exit_time' => ['nullable', 'date', 'after_or_equal:entry_time'],
             'issue_description' => ['nullable', 'string'],
             'repair_description' => ['nullable', 'string'],
             'additional_notes' => ['nullable', 'string'],
+        ], [
+            'mileage_km.required' => 'El kilometraje es obligatorio.',
+            'mileage_km.integer' => 'El kilometraje debe ser un número entero.',
+            'mileage_km.min' => 'El kilometraje no puede ser negativo.',
         ]);
 
         $this->carRecordService->update($record_id, $data);
 
         return redirect()->route('carrecords.index')
             ->with('success', 'El registro del vehículo se ha actualizado correctamente.');
+    }
+
+    // Update car record status
+    public function updateStatus(Request $request, string $record_id)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::enum(RepairStatus::class)],
+        ]);
+
+        $this->carRecordService->updateStatus(
+            $record_id,
+            $data['status']
+        );
+
+        return redirect()->route('carrecords.index')
+            ->with('success', 'El estado de la reparación se ha actualizado correctamente.');
     }
 
     // Delete car record

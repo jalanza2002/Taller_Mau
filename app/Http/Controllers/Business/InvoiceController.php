@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Business;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use App\Models\Invoice;
 use App\Services\Business\InvoiceService;
 use App\Services\Business\ClientService;
 use App\Services\Business\VehicleService;
-use App\ENUMS\DocumentFormat;
+use App\Enums\DocumentFormat;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class InvoiceController extends Controller
 {
@@ -51,14 +51,14 @@ class InvoiceController extends Controller
             ],
             'invoice_date' => ['required', 'date'],
             'description' => ['required', 'string'],
-
             'document_format' => ['required', 'in:pdf,docx'],
-
             'details' => ['required', 'array', 'min:1'],
             'details.*.description' => ['required', 'string', 'max:255'],
             'details.*.quantity' => ['required', 'numeric', 'gt:0'],
             'details.*.unit_price' => ['required', 'numeric', 'min:0'],
         ]);
+
+        $data['user_id'] = Auth::id();
 
         $invoice = $this->invoiceService->create($data);
 

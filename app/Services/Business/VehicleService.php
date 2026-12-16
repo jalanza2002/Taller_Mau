@@ -26,6 +26,14 @@ class VehicleService
     }
 
     /**
+     * Get a vehicle with its complete repair history.
+     */
+    public function getDossier(string $id): Vehicle
+    {
+        return $this->vehicleRepository->getDossierById($id);
+    }
+
+    /**
      * Create a vehicle.
      */
     public function create(array $data): Vehicle

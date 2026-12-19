@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
@@ -16,12 +17,19 @@ export default defineConfig({
                 // Layouts
                 'resources/css/layouts/dashboard.css',
 
-                // Business
+                // Business CSS
                 'resources/css/business/clients.css',
                 'resources/css/business/vehicles.css',
                 'resources/css/business/invoices.css',
                 'resources/css/business/users.css',
                 'resources/css/business/carrecords.css',
+
+                // Business JavaScript
+                'resources/js/business/clients.js',
+                'resources/js/business/vehicles.js',
+                'resources/js/business/car-records.js',
+                'resources/js/business/invoices.js',
+                'resources/js/business/users.js',
             ],
             refresh: true,
             fonts: [

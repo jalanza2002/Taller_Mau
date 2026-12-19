@@ -21,6 +21,14 @@ class ClientService
     }
 
     /**
+     * Search clients by name or identification number.
+     */
+    public function search(string $term): Collection
+    {
+        return $this->clientRepository->search($term);
+    }
+
+    /**
      * Get a client by its ID.
      */
     public function findById(string $id): Client

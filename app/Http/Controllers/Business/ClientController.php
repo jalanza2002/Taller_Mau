@@ -17,13 +17,17 @@ class ClientController extends Controller
         private ClientService $clientService
     ) {}
 
-    // GET all clients
-    public function index()
+    // GET all clients or search clients
+    public function index(Request $request)
     {
         try {
-            $clients = $this->clientService->getAll();
+            $term = trim($request->query('search', ''));
 
-            return view('business.clients.index', compact('clients'));
+            $clients = $term !== ''
+                ? $this->clientService->search($term)
+                : $this->clientService->getAll();
+
+            return view('business.clients.index', compact('clients', 'term'));
         } catch (Throwable $e) {
             Log::error('Error retrieving clients: ' . $e->getMessage());
 

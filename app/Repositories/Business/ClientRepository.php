@@ -21,4 +21,18 @@ class ClientRepository extends Repository
     {
         parent::__construct(new Client());
     }
+
+    /**
+     * Search clients by name or identification number.
+     */
+    public function search(string $term): Collection
+    {
+        return $this->model->newQuery()
+            ->where(function (Builder $query) use ($term) {
+                $query->where('name', 'LIKE', "%{$term}%")
+                    ->orWhere('ID_number', 'LIKE', "%{$term}%");
+            })
+            ->orderBy('name')
+            ->get();
+    }
 }

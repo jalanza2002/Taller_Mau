@@ -1,5 +1,4 @@
 @extends('layouts.dashboard')
-@stack('scripts')
 
 @section('content')
     <div class="container mt-4">

@@ -7,13 +7,20 @@
 
     <title>@yield('title', 'Taller MAU')</title>
 
-    @vite(['resources/css/app.css', 'resources/css/layouts/dashboard.css', 'resources/js/app.js'])
-
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    {{-- Bootstrap --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    {{-- Bootstrap Icons --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    {{-- Application CSS and JS --}}
+    @vite(['resources/css/app.css', 'resources/css/layouts/dashboard.css', 'resources/js/app.js'])
+
+    {{-- Additional page styles --}}
+    @stack('styles')
+
 </head>
 
 <body>
@@ -21,12 +28,12 @@
     @php
         $currentUser = Auth::user();
 
-        $isSuperAdmin = $currentUser->role === \App\Enums\UserRole::SUPER_ADMIN;
+        $isSuperAdmin = $currentUser && $currentUser->role === \App\Enums\UserRole::SUPER_ADMIN;
     @endphp
 
     <div class="dashboard-wrapper">
 
-        <!-- Sidebar -->
+        {{-- Sidebar --}}
         <aside class="sidebar">
 
             <div class="sidebar-brand">
@@ -42,7 +49,7 @@
                     <span>Dashboard</span>
                 </a>
 
-                {{-- Own profile: available to everyone --}}
+                {{-- Profile --}}
                 <a href="{{ route('profile') }}" class="sidebar-link">
                     <i class="bi bi-person-circle"></i>
                     <span>Mi perfil</span>
@@ -64,7 +71,7 @@
                     </a>
                 @endif
 
-                {{-- Car records --}}
+                {{-- Car Records --}}
                 @if ($isSuperAdmin || $currentUser->hasPermission('car_records.view'))
                     <a href="{{ route('carrecords.index') }}" class="sidebar-link">
                         <i class="bi bi-tools"></i>
@@ -90,7 +97,9 @@
 
             </nav>
 
+            {{-- Sidebar Footer --}}
             <div class="sidebar-footer">
+
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
 
@@ -99,16 +108,22 @@
                         <span>Cerrar sesión</span>
                     </button>
                 </form>
+
             </div>
 
         </aside>
 
-        <!-- Main content -->
+        {{-- Main Content --}}
         <main class="main-content">
 
+            {{-- Topbar --}}
             <header class="topbar">
+
                 <div>
-                    <h5 class="mb-0">@yield('page-title', 'Dashboard')</h5>
+                    <h5 class="mb-0">
+                        @yield('page-title', 'Dashboard')
+                    </h5>
+
                     <small>Panel de administración</small>
                 </div>
 
@@ -116,8 +131,10 @@
                     <i class="bi bi-person-circle"></i>
                     <span>{{ $currentUser->name }}</span>
                 </div>
+
             </header>
 
+            {{-- Page Content --}}
             <section class="page-content">
                 @yield('content')
             </section>
@@ -126,7 +143,11 @@
 
     </div>
 
+    {{-- Bootstrap JavaScript --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {{-- Additional page scripts --}}
+    @stack('scripts')
 
 </body>
 

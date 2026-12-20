@@ -34,6 +34,14 @@ class VehicleService
     }
 
     /**
+     * Search vehicles by license plate,model or brand.
+     */
+    public function search(string $term): Collection
+    {
+        return $this->vehicleRepository->search($term);
+    }
+
+    /**
      * Create a vehicle.
      */
     public function create(array $data): Vehicle

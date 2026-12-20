@@ -20,9 +20,9 @@ class UserController extends Controller
     ) {}
 
     /**
-     * Display all users.
+     * Display all users or search results.
      */
-    public function index()
+    public function index(Request $request)
     {
         /** @var User $currentUser */
         $currentUser = Auth::user();
@@ -33,7 +33,10 @@ class UserController extends Controller
         );
 
         try {
-            $users = $this->userService->getAll();
+            $term = trim($request->query('search', ''));
+            $users = $term !== ''
+                ? $this->userService->search($term)
+                : $this->userService->getAll();
 
             return view('business.users.index', compact('users'));
         } catch (Throwable $e) {

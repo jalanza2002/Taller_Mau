@@ -63,4 +63,18 @@ class VehicleRepository extends Repository
             ->where('vehicle_id', $id)
             ->firstOrFail();
     }
+    /**
+     * Search vehicles by model,brand or identification number.
+     */
+    public function search(string $term): Collection
+    {
+        return $this->model->newQuery()
+            ->where(function (Builder $query) use ($term) {
+                $query->where('model', 'LIKE', "%{$term}%")
+                    ->orWhere('brand', 'LIKE', "%{$term}%")
+                    ->orwhere('license_plate', 'LIKE', "%{$term}%");
+            })
+            ->orderBy('model')
+            ->get();
+    }
 }

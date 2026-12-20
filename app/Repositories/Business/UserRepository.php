@@ -21,4 +21,17 @@ class UserRepository extends Repository
     {
         parent::__construct(new User());
     }
+    /**
+     * Search users by name or email.
+     */
+    public function search(string $term): Collection
+    {
+        return $this->model->newQuery()
+            ->where(function (Builder $query) use ($term) {
+                $query->where('name', 'LIKE', "%{$term}%")
+                    ->orWhere('email', 'LIKE', "%{$term}%");
+            })
+            ->orderBy('name')
+            ->get();
+    }
 }

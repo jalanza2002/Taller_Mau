@@ -30,6 +30,23 @@
             </div>
         @endif
 
+        {{-- Search users --}}
+        <form action="{{ route('users.index') }}" method="GET" id="userSearchForm">
+            <div class="input-group mb-3">
+                <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                </span>
+
+                <input type="search" name="search" id="userSearch" class="form-control"
+                    placeholder="Buscar por nombre o correo electrónico..." value="{{ $term ?? '' }}" autocomplete="off">
+
+                <button type="button" class="btn btn-outline-secondary" id="clearUserSearch">
+                    Limpiar
+                </button>
+            </div>
+        </form>
+
+
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
@@ -110,3 +127,6 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+    @vite('resources/js/business/users.js')
+@endpush

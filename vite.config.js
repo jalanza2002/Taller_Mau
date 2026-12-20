@@ -22,6 +22,8 @@ export default defineConfig({
 
                 // Business JavaScript
                 'resources/js/business/clients.js',
+                'resources/js/business/vehicles.js',
+                'resources/js/business/users.js',
             ],
             refresh: true,
             fonts: [

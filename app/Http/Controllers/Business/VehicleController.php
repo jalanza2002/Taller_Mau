@@ -18,11 +18,15 @@ class VehicleController extends Controller
         private ClientService $clientService
     ) {}
 
-    // Get all vehicles
-    public function index()
+    // Get all vehicles or search vehicles
+    public function index(Request $request)
     {
         try {
-            $vehicles = $this->vehicleService->getAll();
+            $term = trim($request->query('search', ''));
+
+            $vehicles = $term !== ''
+                ? $this->vehicleService->search($term)
+                : $this->vehicleService->getAll();
 
             return view('business.vehicles.index', compact('vehicles'));
         } catch (Throwable $e) {
